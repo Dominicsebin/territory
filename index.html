@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Territory">
+<title>Territory Intelligence — Mangalassery Agro Chemicals</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --green: #1a5c35;
+    --green-light: #e8f5ee;
+    --green-mid: #2d7a4a;
+    --amber: #92460a;
+    --amber-light: #fdf0e3;
+    --red: #8b2020;
+    --red-light: #fdeaea;
+    --blue: #1a4a7a;
+    --blue-light: #e8f0fa;
+    --ink: #1a1a1a;
+    --ink-2: #444;
+    --ink-3: #777;
+    --ink-4: #aaa;
+    --line: #e8e8e4;
+    --line-2: #f2f2ef;
+    --surface: #fafaf8;
+    --white: #ffffff;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    background: var(--green);
+    padding: 14px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .app-header p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 1px;
+  }
+
+  /* ── Tabs ── */
+  .tabs-wrap {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs {
+    display: -webkit-flex;
+    display: flex;
+    gap: 0;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .tab-btn {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--ink-3);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+
+  /* ── Filters ── */
+  .filters-section {
+    background: var(--white);
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .filters-grid {
+    display: -webkit-flex;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-group {
+    display: -webkit-flex;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .filter-group.grow { flex: 1 1 160px; }
+  .filter-group.fixed { flex: 0 0 auto; }
+  .filter-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .filter-input, .filter-select {
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+  .filter-input:focus, .filter-select:focus {
+    border-color: var(--green);
+    background: var(--white);
+  }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--ink-3);
+    pointer-events: none;
+  }
+  .filter-select { padding-right: 28px; }
+
+  .range-row {
+    display: -webkit-flex;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .range-label { font-size: 10px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green);
+    border: 2px solid var(--white);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green);
+    border: 2px solid var(--white);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+  .range-val {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--green);
+    font-weight: 500;
+    min-width: 52px;
+    text-align: right;
+  }
+
+  /* ── Summary strip ── */
+  .summary-strip {
+    display: -webkit-flex;
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: var(--surface);
+  }
+  .summary-strip::-webkit-scrollbar { display: none; }
+  .stat-box {
+    flex: 0 0 auto;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 72px;
+  }
+  .stat-num { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.1; }
+  .stat-lbl { font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+  .stat-box.green { background: var(--green-light); border-color: #b8dfc9; }
+  .stat-box.green .stat-num { color: var(--green); }
+  .stat-box.green .stat-lbl { color: var(--green-mid); }
+  .stat-box.amber { background: var(--amber-light); border-color: #f5d5b0; }
+  .stat-box.amber .stat-num { color: var(--amber); }
+  .stat-box.amber .stat-lbl { color: var(--amber); }
+  .stat-box.red { background: var(--red-light); border-color: #f0b8b8; }
+  .stat-box.red .stat-num { color: var(--red); }
+  .stat-box.red .stat-lbl { color: var(--red); }
+
+  /* ── KB List ── */
+  .kb-list { padding: 10px 14px 80px; }
+  .no-results {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+
+  /* ── KB Card ── */
+  .kb-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.15s;
+  }
+  .kb-header {
+    display: -webkit-flex;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .kb-header:active { background: var(--surface); }
+  .kb-info { flex: 1; min-width: 0; }
+  .kb-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kb-meta {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .kb-right {
+    display: -webkit-flex;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .badge-near { background: var(--green-light); color: var(--green); }
+  .badge-mid  { background: var(--amber-light); color: var(--amber); }
+  .badge-far  { background: var(--red-light); color: var(--red); }
+  .dealer-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: var(--line-2);
+    border-radius: 20px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .chevron {
+    font-size: 12px;
+    color: var(--ink-4);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(90deg); }
+
+  /* ── Dealer list ── */
+  .dealer-list {
+    border-top: 1px solid var(--line);
+    display: none;
+  }
+  .dealer-list.open { display: block; }
+  .dealer-list-header {
+    display: -webkit-flex;
+    display: flex;
+    gap: 0;
+    padding: 6px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .dealer-list-header span {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .dealer-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .dealer-item:last-child { border-bottom: none; }
+  .dealer-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .dealer-owner {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-bottom: 3px;
+  }
+  .dealer-address {
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.4;
+    margin-bottom: 5px;
+  }
+  .dealer-phone a {
+    display: inline-block;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--blue);
+    font-weight: 500;
+    text-decoration: none;
+    background: var(--blue-light);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .dealer-phone a:active { opacity: 0.7; }
+  .no-phone {
+    font-size: 12px;
+    color: var(--ink-4);
+  }
+
+  /* ── Footer ── */
+  .app-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    padding: 8px 14px 12px;
+    font-size: 10px;
+    color: var(--ink-4);
+    text-align: center;
+    z-index: 50;
+  }
+
+  /* ── Responsive ── */
+  @media (min-width: 600px) {
+    .filters-grid { flex-wrap: nowrap; }
+    .filter-group.grow { flex: 1 1 auto; }
+    .kb-list { padding: 12px 20px 80px; }
+    .summary-strip { padding: 10px 20px; }
+    .filters-section { padding: 12px 20px; }
+    .tabs { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>Territory Intelligence</h1>
+  <p>Mangalassery Agro Chemicals Pvt. Ltd. — Aluva Base</p>
+</header>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('all')">All districts</button>
+    <button class="tab-btn" onclick="switchTab('ekm')">Ernakulam</button>
+    <button class="tab-btn" onclick="switchTab('ktm')">Kottayam</button>
+    <button class="tab-btn" onclick="switchTab('tsr')">Thrissur</button>
+  </div>
+</div>
+
+<div class="filters-section">
+  <div class="filters-grid">
+    <div class="filter-group grow">
+      <span class="filter-label">Search</span>
+      <input class="filter-input" id="search" type="search" placeholder="KB name, dealer, owner..." oninput="applyFilters()" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="filter-group fixed">
+      <span class="filter-label">Block</span>
+      <div class="select-wrap">
+        <select class="filter-select" id="block-filter" onchange="applyFilters()">
+          <option value="">All blocks</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-group fixed">
+      <span class="filter-label">Zone</span>
+      <div class="select-wrap">
+        <select class="filter-select" id="zone-filter" onchange="applyFilters()">
+          <option value="">All zones</option>
+          <option value="Near">Near (&lt;45 km)</option>
+          <option value="Mid">Mid (45–80 km)</option>
+          <option value="Far">Far (&gt;80 km)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="range-row">
+    <span class="range-label">Max road dist.</span>
+    <input type="range" id="dist-range" min="0" max="120" value="120" step="5" oninput="applyFilters()">
+    <span class="range-val" id="dist-val">All</span>
+  </div>
+  <div style="margin-top:10px;display:-webkit-flex;display:flex;align-items:center;gap:8px">
+    <label style="display:-webkit-flex;display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-user-select:none;user-select:none">
+      <div style="position:relative;width:38px;height:22px;flex-shrink:0" onclick="toggleHideZero()">
+        <div id="toggle-track" style="width:38px;height:22px;border-radius:11px;background:#ccc;transition:background 0.2s"></div>
+        <div id="toggle-thumb" style="position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.25);transition:transform 0.2s"></div>
+      </div>
+      <span style="font-size:13px;color:var(--ink-2)">Hide KBs with no dealer data</span>
+    </label>
+  </div>
+</div>
+
+<div class="summary-strip" id="summary-strip"></div>
+
+<div class="kb-list" id="kb-list"></div>
+
+<div class="app-footer">
+  Data: Kerala Agriculture Dept · Distances estimated (straight-line × 1.3) from Aluva Old Market
+</div>
+
+<script>
+var RAW = {
+  ekm: {
+    kbs: [
+      {kb:"Aluva Municipality",block:"Aluva/Alangad",dist:0},
+      {kb:"Eloor Municipality",block:"Aluva/Alangad",dist:3},
+      {kb:"Karumalloor",block:"Aluva/Alangad",dist:4},
+      {kb:"Keezhmad",block:"Keezhmad",dist:4},
+      {kb:"Edathala",block:"Keezhmad",dist:6},
+      {kb:"Choornikkara",block:"Keezhmad",dist:6},
+      {kb:"Alengad",block:"Aluva/Alangad",dist:6},
+      {kb:"Vazhakkulam",block:"Keezhmad",dist:8},
+      {kb:"Kalamassery Municipality",block:"Kalamassery/Edappally",dist:8},
+      {kb:"Thuravoor",block:"Ankamaly",dist:9},
+      {kb:"Vengola",block:"Keezhmad",dist:9},
+      {kb:"Kadungalloor",block:"Aluva/Alangad",dist:9},
+      {kb:"Varappuzha",block:"Aluva/Alangad",dist:10},
+      {kb:"Thrikkakara Municipality",block:"Kalamassery/Edappally",dist:10},
+      {kb:"Kizhakkambalam",block:"Keezhmad",dist:11},
+      {kb:"Chengamanad",block:"Nedumbassery",dist:12},
+      {kb:"Sreemoolanagaram",block:"Nedumbassery",dist:13},
+      {kb:"Nedumbassery",block:"Nedumbassery",dist:13},
+      {kb:"Kunnukara",block:"Nedumbassery",dist:13},
+      {kb:"Puthenvelikkara",block:"Nedumbassery",dist:13},
+      {kb:"Angamaly Municipality",block:"Ankamaly",dist:13},
+      {kb:"Rayamangalam",block:"Perumbavoor",dist:14},
+      {kb:"Cheranelloor",block:"Kalamassery/Edappally",dist:14},
+      {kb:"Chendamangalam",block:"Paravoor",dist:14},
+      {kb:"Okkal",block:"Perumbavoor",dist:15},
+      {kb:"Kalady",block:"Ankamaly",dist:15},
+      {kb:"Kanjoor",block:"Ankamaly",dist:16},
+      {kb:"Nayarambalam",block:"Narakkal",dist:16},
+      {kb:"Mudakkuzha",block:"Perumbavoor",dist:16},
+      {kb:"Kuzhippilly",block:"Narakkal",dist:16},
+      {kb:"Parakkadavu",block:"Nedumbassery",dist:16},
+      {kb:"Ezhikkara",block:"Paravoor",dist:17},
+      {kb:"Chottanikkara",block:"Mulanthuruthy",dist:17},
+      {kb:"Chittattukara",block:"Paravoor",dist:17},
+      {kb:"Mulavukad",block:"Kalamassery/Edappally",dist:17},
+      {kb:"Mookkannoor",block:"Ankamaly",dist:18},
+      {kb:"Perumbavoor Municipality",block:"Perumbavoor",dist:18},
+      {kb:"Kottuvally",block:"Paravoor",dist:18},
+      {kb:"Kadamakudy",block:"Kalamassery/Edappally",dist:18},
+      {kb:"Pothanicad",block:"Kothamangalam",dist:18},
+      {kb:"Ayyampuzha",block:"Ankamaly",dist:18},
+      {kb:"Pallippuram",block:"Narakkal",dist:18},
+      {kb:"Kunnathunad",block:"Poothrika",dist:18},
+      {kb:"Paravur Municipality",block:"Paravoor",dist:18},
+      {kb:"Aikarnad",block:"Poothrika",dist:18},
+      {kb:"Njarakkal",block:"Narakkal",dist:19},
+      {kb:"Asamannoor",block:"Perumbavoor",dist:19},
+      {kb:"Edavanakkad",block:"Narakkal",dist:19},
+      {kb:"Thiruvankulam",block:"Vyttila/Palluruthy",dist:19},
+      {kb:"Vadakkekkara",block:"Paravoor",dist:20},
+      {kb:"Amballoor",block:"Mulanthuruthy",dist:20},
+      {kb:"Karukutty",block:"Ankamaly",dist:20},
+      {kb:"Varapetty",block:"Kothamangalam",dist:20},
+      {kb:"Edakkattuvayal",block:"Mulanthuruthy",dist:20},
+      {kb:"Manjapra",block:"Ankamaly",dist:21},
+      {kb:"Kottappady",block:"Kothamangalam",dist:21},
+      {kb:"Mulathuruthy",block:"Mulanthuruthy",dist:21},
+      {kb:"Thiruvaniyoor",block:"Poothrika",dist:21},
+      {kb:"Koovappady",block:"Perumbavoor",dist:21},
+      {kb:"Maradu Municipality",block:"Vyttila/Palluruthy",dist:21},
+      {kb:"Poothrikka",block:"Poothrika",dist:21},
+      {kb:"Mazhuvannur",block:"Poothrika",dist:22},
+      {kb:"Pindimana",block:"Kothamangalam",dist:22},
+      {kb:"Vadavucode Puthencruz",block:"Poothrika",dist:22},
+      {kb:"Thrippunithura Municipality",block:"Vyttila/Palluruthy",dist:22},
+      {kb:"Udayamperoor",block:"Mulanthuruthy",dist:22},
+      {kb:"Vengoor",block:"Perumbavoor",dist:22},
+      {kb:"Elamkunnapuzha",block:"Kalamassery/Edappally",dist:22},
+      {kb:"Maneed",block:"Mulanthuruthy",dist:24},
+      {kb:"Malayattoor Neeleswaram",block:"Ankamaly",dist:24},
+      {kb:"Kavalangad",block:"Kothamangalam",dist:24},
+      {kb:"Nellikuzhy",block:"Kothamangalam",dist:26},
+      {kb:"Keerampara",block:"Kothamangalam",dist:26},
+      {kb:"Kuttampuzha",block:"Kothamangalam",dist:27},
+      {kb:"Chellanam",block:"Vyttila/Palluruthy",dist:28},
+      {kb:"Kochi Corporation",block:"Vyttila/Palluruthy",dist:28},
+      {kb:"Pallarimangalam",block:"Kothamangalam",dist:28},
+      {kb:"Paingottoor",block:"Kothamangalam",dist:29},
+      {kb:"Kothamangalam Municipality",block:"Kothamangalam",dist:30},
+      {kb:"Kumbalam Panangad",block:"Vyttila/Palluruthy",dist:30},
+      {kb:"Kumbalanghi",block:"Vyttila/Palluruthy",dist:33},
+      {kb:"Ayavana",block:"Muvattupuzha",dist:35},
+      {kb:"Avoly",block:"Muvattupuzha",dist:35},
+      {kb:"Kalloorkad",block:"Muvattupuzha",dist:36},
+      {kb:"Arakkuzha",block:"Muvattupuzha",dist:36},
+      {kb:"Muvattupuzha",block:"Muvattupuzha",dist:36},
+      {kb:"Manjalloor",block:"Muvattupuzha",dist:37},
+      {kb:"Paipra",block:"Muvattupuzha",dist:39},
+      {kb:"Valakom",block:"Muvattupuzha",dist:39},
+      {kb:"Marady",block:"Muvattupuzha",dist:39},
+      {kb:"Thirumarady",block:"Piravom/Pampakuda",dist:43},
+      {kb:"Pampakuda",block:"Piravom/Pampakuda",dist:43},
+      {kb:"Elanji",block:"Piravom/Pampakuda",dist:45},
+      {kb:"Piravom",block:"Piravom/Pampakuda",dist:45},
+      {kb:"Ramamangalam",block:"Piravom/Pampakuda",dist:45},
+      {kb:"Palakkuzha",block:"Piravom/Pampakuda",dist:45},
+      {kb:"Koothattukulam",block:"Piravom/Pampakuda",dist:46}
+    ],
+    dealers: {
+      "Aluva Municipality":[
+        {name:"Francis Dominic",owner:"Francis",addr:"Old Market, Aluva",phone:"9895050404"},
+        {name:"Shine Fertilizers & Pesticides",owner:"Shamzy Anoop",addr:"Sub Jail Road, Aluva",phone:""}
+      ],
+      "Karumalloor":[
+        {name:"Sulabha Fertilizers",owner:"Mary T P",addr:"Marottichodu, Thattampady, Karumalloor P O",phone:""},
+        {name:"Service Cooperative Society Karumalloor",owner:"Secretary",addr:"Karumalloor",phone:"9745707444"},
+        {name:"Service Cooperative Society Veliyathnadu",owner:"Secretary",addr:"Veliyathnadu",phone:"9744087759"},
+        {name:"Theeram Agro World",owner:"Appu A M",addr:"Manakkappady, Karumalloor GP",phone:"9497368088"}
+      ],
+      "Alengad":[
+        {name:"The Green Agro Organic Store",owner:"Neena C",addr:"Kotapuram, Alangad",phone:"9633928846"}
+      ],
+      "Kunnukara":[
+        {name:"SCB Ayiroor Ayiroor Depot",owner:"Secretary",addr:"Ayiroor, Kunnukara",phone:"9961169670"},
+        {name:"Ayiroor SCB Kuthiyathode Depot",owner:"Secretary",addr:"Kuthiyathode, Kunnukara",phone:"9961169670"},
+        {name:"Ayiroor SCB Aduvassery Depot",owner:"Secretary",addr:"Aduvassery, Kunnukara",phone:"9847680705"},
+        {name:"AP Traders",owner:"Baiju A",addr:"Kuttipuzha, Kunnukara",phone:"9562856645"},
+        {name:"VP George Vithayathil Builders",owner:"V P George",addr:"Kunnukara",phone:"9495578883"}
+      ],
+      "Parakkadavu":[
+        {name:"Parakkadavu SCB Ltd No.2843",owner:"Secretary",addr:"Parakkadavu P O",phone:"9446065264"}
+      ],
+      "Chengamanad":[
+        {name:"Mariya Stores",owner:"Joy Paul",addr:"Chengamanad, Chowara, Ernakulam",phone:"9446865374"}
+      ],
+      "Kalamassery Municipality":[
+        {name:"Farmate",owner:"Agil Jose",addr:"Periyamkunnath Building, S Kalamassery",phone:"9447086689"}
+      ],
+      "Thrikkakara Municipality":[
+        {name:"Kunnumpuram Agencies",owner:"T K Jameela",addr:"Kunnumpuram, Kakkanad",phone:"8129587662"}
+      ],
+      "Elamkunnapuzha":[
+        {name:"Thrisul Agrotek",owner:"Latha T K",addr:"Thekkan Malipuram, Elamkunnappuzha",phone:"9526551833"}
+      ],
+      "Okkal":[
+        {name:"SCB Okkal Main Depot",owner:"Secretary",addr:"Okkal P O",phone:"9446542654"},
+        {name:"Karthika Traders",owner:"K N Haridas",addr:"Okkal P O, Chelamattam",phone:""},
+        {name:"Cheranalloor SCB",owner:"Secretary",addr:"Cheranalloor",phone:"7902461651"}
+      ],
+      "Koovappady":[
+        {name:"SCB Kodanad",owner:"Secretary",addr:"Kodanad, Koovappady",phone:"9497286920"},
+        {name:"P V Souru Thottuva",owner:"P V Souru",addr:"Thottuva, Koovappady",phone:"9744553108"},
+        {name:"C V Chacko Thottuva",owner:"C V Chacko",addr:"Thottuva, Koovappady",phone:"9446617233"},
+        {name:"K K Das Alattuchira",owner:"K K Das",addr:"Kaniyankudy, Alattuchira",phone:"9495161886"},
+        {name:"Green Leaf Agro Agencies",owner:"Anisha Renjith",addr:"Kodanad 683544",phone:"9946409995"},
+        {name:"SKS Thottuva VFPCK Vipani",owner:"Secretary",addr:"Thottuva, Koovappady",phone:"4842962203"},
+        {name:"Green Tech",owner:"Bini Davis",addr:"Ayathupady, Koovappady",phone:"9447023291"}
+      ],
+      "Rayamangalam":[
+        {name:"Karshaka Fert Depot Irimgole",owner:"Ouseph T C",addr:"Vaidhyashalapady, Irimgole",phone:"9526412782"},
+        {name:"Global Marketing",owner:"Benny K C",addr:"Vattakkattupady, Perumbavoor",phone:"812900170"},
+        {name:"Brothers Traders Kuruppampady",owner:"Dileep Kumar",addr:"Kuruppampady",phone:"9744582720"},
+        {name:"Perumbavoor FPC Ltd",owner:"",addr:"St Peters Tower, Rayamangalam",phone:"9544968600"},
+        {name:"Vijay Traders Pulluvazhy",owner:"Harshadithyan V P",addr:"Pulluvazhy",phone:"9495020379"}
+      ],
+      "Mudakkuzha":[
+        {name:"SCB Mudakkuzha Head Office",owner:"Secretary",addr:"Mudakkuzha",phone:"9539256271"},
+        {name:"SCB Mudakkuzha Akanad Branch",owner:"Secretary",addr:"Akanad, Mudakkuzha",phone:"9539256271"}
+      ],
+      "Vengoor":[
+        {name:"Krariyeli SCB Paniyely Depot",owner:"Secretary",addr:"Paniyeli P O",phone:"9744842765"},
+        {name:"SCB Panamkuzhy",owner:"Secretary",addr:"Kombanad P O",phone:"9446741466"},
+        {name:"Krariyeli SCB Kombanad Depot",owner:"Secretary",addr:"Kombanad P O",phone:"9447024424"},
+        {name:"Krariyeli SCB Main Depot",owner:"Secretary",addr:"Kombanad P O",phone:"9747845847"},
+        {name:"SCB Nedungapra Main Depot",owner:"Secretary",addr:"Nedungapra P O",phone:"9995701616"},
+        {name:"Nedungapra SCB Mekkappala Branch",owner:"Secretary",addr:"Nedungapra, Mekkappala",phone:"8547454008"},
+        {name:"Krariyeli SCB Vengoor Depot",owner:"Secretary",addr:"Vengoor Branch Building",phone:"9747845847"},
+        {name:"Swasraya Karshaka Samithy Nedungpra",owner:"President",addr:"Thuruthy P O 683545",phone:""}
+      ],
+      "Asamannoor":[
+        {name:"SCB Asamannoor",owner:"Secretary",addr:"Asamannoor",phone:"9497680263"},
+        {name:"C M Louis",owner:"C M Louis",addr:"Chittayam, Cherukunnam, Asamannoor",phone:"9947440427"}
+      ],
+      "Perumbavoor Municipality":[
+        {name:"Farms India Mill House Building",owner:"V V Muhammed",addr:"Mill House Building, Perumbavoor",phone:"9447128884"},
+        {name:"K K Hameed & Company",owner:"V A Habeebur Rahman",addr:"A M Road, Perumbavoor",phone:"9447033815"},
+        {name:"Alwaye Rubber Marketing Kunnathunadu",owner:"Sinjo",addr:"Kunnathunadu",phone:"8281422856"},
+        {name:"CSR Agro Agencies",owner:"C S Radhakrishnan",addr:"Near Sree Sastha Temple, Perumbavoor",phone:""}
+      ],
+      "Narakkal":[
+        {name:"Pushpa Krishi Vikasana Samithy Ecoshop",owner:"Secretary",addr:"Narakkal, Door No.11/392",phone:"9446442572"}
+      ],
+      "Chendamangalam":[
+        {name:"Kalisseril Agencies",owner:"K P Unnikrishanan",addr:"Karimparadam, Chendamangalam",phone:"9447458412"}
+      ],
+      "Paravur Municipality":[
+        {name:"Krishi Kendra",owner:"Krishnakumar T",addr:"Krishna Building, North Paravoor",phone:"9744855553"},
+        {name:"Lakshmi Fertilizers",owner:"Jeesha Prasad",addr:"Moothukunnam, North Paravur",phone:"9961441966"}
+      ],
+      "Maradu Municipality":[
+        {name:"Greenage Corporation",owner:"Reeba Charley",addr:"Maradu",phone:""}
+      ],
+      "Thrippunithura Municipality":[
+        {name:"Chemmarappally Agro Agencies",owner:"Antony George",addr:"East Fort Gate, Tripunithura",phone:"9496184493"}
+      ],
+      "Kochi Corporation":[
+        {name:"Greenage Corporation Pallimukku",owner:"Chris Irene",addr:"39/4698 Karimpatta Road, Pallimukku, Kochi-16",phone:""},
+        {name:"Chaithram Agro Products",owner:"Suresh",addr:"40/7490D1 Gopala Prabhu Road, Cochin 682035",phone:"9388477453"},
+        {name:"Biota Garden Store Kaloor",owner:"Shabi Mohan",addr:"Vallanattu Towers, St Francis Church Rd, Kaloor, Ernakulam 682017",phone:"9744690999"},
+        {name:"Golden Agencies Karuvelipady",owner:"Silvi Maijo",addr:"Opp Govt Maharajas Hospital bus stop, Tagore Road, Karuvelipady",phone:"9496022332"},
+        {name:"S J Traders Vyttila",owner:"SJ",addr:"CC-31/738/B-C, Thammanam Road, Vyttila",phone:"9846044877"},
+        {name:"Anjiparambil Manorama Jn",owner:"A A Paul",addr:"Anjiparambil Complex, Manorama Jn, Kochi-682016",phone:"9388602995"},
+        {name:"Anjiparambil Traders Padivattom",owner:"Chintu Paul",addr:"Padivattom Civil Line Road, Kakkanad-682024",phone:"9387887901"},
+        {name:"Crystal Enterprises Koovapadam",owner:"Ramesh S Pai",addr:"12/199F Corporation Building, Koovapadam, Kochi",phone:"9447575725"},
+        {name:"Angel Agro Mart Thammanam",owner:"Shybi Gilbert",addr:"Vallepparambil Building, Thammanam, Pulleppady Road, Kathrikkadavu",phone:"9496657296"},
+        {name:"Kottaram Business Corporation",owner:"Antony Thomas",addr:"T D Road, Cochin 682011",phone:""}
+      ],
+      "Manjapra":[
+        {name:"Karshaka Agencies Chandrapura",owner:"M C Varghese",addr:"Chandrapura, Manjapra P O-683581",phone:"4842692239"},
+        {name:"O P Devassy Fertilizer",owner:"O P Devassy",addr:"Manjapra-683581",phone:"9747001549"},
+        {name:"Kumar Agencies",owner:"Vijayalakshmi Sreekumar",addr:"Manjapra P O-683581",phone:"9946409199"}
+      ],
+      "Kalady":[
+        {name:"Kalady Farmers SCB Mattoor Depot",owner:"MD",addr:"Mattoor H O Depot, Kalady",phone:"7293037115"},
+        {name:"Prima Enterprises Kalady Junction",owner:"Sukumaran",addr:"Prima Building, Kalady Junction",phone:"9497397223"},
+        {name:"Agro Mart Kalady",owner:"Muhammed Shaan",addr:"Asramam Road, Kalady",phone:"9745742596"},
+        {name:"Farm Agencies Kalady",owner:"Muhammed Afsal P A",addr:"XI/399 City Tower, Kalady GP",phone:"7012892548"}
+      ],
+      "Mookkannoor":[
+        {name:"SCB Mookkannoor Branch",owner:"Secretary",addr:"Mookkannoor P O 683577",phone:"9495991550"},
+        {name:"SCB Mookkannoor Poothamkutty Branch",owner:"Secretary",addr:"Thabore P O, Mookkannoor-683577",phone:"9495991550"},
+        {name:"Kollelil Agencies Manjikkad",owner:"K C Jose",addr:"Manjikkad, Mookkannoor P O-683577",phone:"9946911776"},
+        {name:"Maippan Agencies",owner:"Thankachan M J",addr:"Mookkannoor P O-683577",phone:"986441473"}
+      ],
+      "Karukutty":[
+        {name:"TJ Agencies",owner:"Jose T J",addr:"Near St Joseph Church, Mambra, Karukutty",phone:"7034474684"},
+        {name:"Melappilly Stores Edakunnu",owner:"Jini Jose",addr:"Melappilly Stores, Edakunnu, Karukutty PO",phone:"9633590242"}
+      ],
+      "Pothanicad":[
+        {name:"N V Mathew Fertilizer & Pesticide Dealer",owner:"N V Mathew",addr:"Noonottil House, Pothanikkad",phone:"9447573457"},
+        {name:"Pothanikkad Farmers Cooperative Bank Depot",owner:"MD",addr:"Pothanikkad",phone:"9446742713"}
+      ],
+      "Varapetty":[
+        {name:"Varappetty SCB Ltd No.1015",owner:"Secretary",addr:"Varappetty",phone:"9446797728"}
+      ],
+      "Kavalangad":[
+        {name:"Chakkalkudiyil Traders",owner:"Jimmy Thomas",addr:"Kothamangalam",phone:"9446611211"},
+        {name:"Rubber Care Agro Super Market",owner:"Bosewell Johan",addr:"Kothamangalam",phone:"9567884478"}
+      ],
+      "Kottappady":[
+        {name:"Lakshmi Traders",owner:"V S Sukumaran",addr:"Kottappady",phone:"9947707540"}
+      ],
+      "Kothamangalam Municipality":[
+        {name:"Rubber Point Kothamangalam",owner:"Anuja Abraham",addr:"Kothamangalam",phone:"9605587700"},
+        {name:"Rubber Care Agro Super Market",owner:"Bosewell Johan",addr:"Kothamangalam",phone:"9567884478"},
+        {name:"Pallimalil Traders",owner:"Benny PP",addr:"Near Govt Hospital, Kothamangalam",phone:"9895300040"},
+        {name:"Agri Parc Atlanta Complex",owner:"Sunny P J",addr:"AM Bypass Road, Kothamangalam",phone:"9207819924"}
+      ],
+      "Keerampara":[
+        {name:"Swasraya Karshaka Samithi",owner:"President",addr:"Keerampara",phone:"9544906760"}
+      ],
+      "Paingottoor":[
+        {name:"Kanjirathingal Traders",owner:"Anju V James",addr:"Villattu, Perumannoor, Kuttamangalam",phone:"9497176232"}
+      ],
+      "Pallarimangalam":[
+        {name:"K J Joseph Manure Dealer Adivad",owner:"K J Joseph",addr:"Kandothil, Adivad, Pallarimangalam",phone:"9847266733"}
+      ],
+      "Pampakuda":[
+        {name:"Pampakuda Model Agro Service Centre",owner:"Facilitator",addr:"Pampakuda",phone:"9447820532"}
+      ],
+      "Elanji":[
+        {name:"Madappallil Agencies",owner:"M J Thomas",addr:"Elanji P O 686665",phone:"9447197880"},
+        {name:"SCB Mutholapuram Branch Elanji",owner:"Secretary",addr:"Mutholapuram Branch, Elanji",phone:"9446801364"}
+      ],
+      "Thirumarady":[
+        {name:"SCB No.163 Kakoor Branch",owner:"Secretary",addr:"Kakoor",phone:"9447820950"},
+        {name:"George Joseph Vattuparambil",owner:"George Joseph",addr:"Vattuparambil, Mannathur",phone:"9846486109"},
+        {name:"Kuzhikandathil Fertilizers & Chemicals",owner:"Biju John",addr:"Manathoor P O, Thirumarady",phone:"9544755771"}
+      ],
+      "Koothattukulam":[
+        {name:"FSCB Koothattukulam",owner:"Secretary",addr:"Koothattukulam",phone:""},
+        {name:"FSCB Edayar Depot",owner:"Secretary",addr:"Edayar Depot, Koothattukulam",phone:""},
+        {name:"FSCB Kizhakombu Depot",owner:"Secretary",addr:"Kizhakombu Depot, Koothattukulam",phone:""},
+        {name:"Rubber Point Koothattukulam",owner:"Shaji Joseph",addr:"Koothattukulam",phone:"9496066238"},
+        {name:"C&J Agro Chemicals",owner:"T K Cheriyan",addr:"Koothattukulam",phone:"9447157054"},
+        {name:"Farmers Point Ramamapuram Junction",owner:"Benny K Mathew",addr:"Ramamapuram Junction",phone:"9447025326"}
+      ],
+      "Piravom":[
+        {name:"Haritha Agro Agencies",owner:"Sunu K Skaria",addr:"Narekkattu Building, Palachuvadu, Piravam P O",phone:"9446717012"},
+        {name:"SCB Mulakulam",owner:"Secretary",addr:"Mulakulam, Piravom",phone:"9847461279"},
+        {name:"S&S Traders Piravom",owner:"Sivadas P P",addr:"Piravom",phone:"9995206193"},
+        {name:"Pallimalil Agencies Piravom",owner:"P V Benny",addr:"Piravom",phone:"9847663288"},
+        {name:"Swaraya Karshika Samithy Piravom",owner:"K V Kuriakose",addr:"Kakkad, Piravom",phone:"8606551302"}
+      ],
+      "Ramamangalam":[
+        {name:"K J Agro Agencies",owner:"Kevin K Jose",addr:"Kandakkottu Arcade, Kadavu Jn, Ramamangalam GP",phone:"8304048427"},
+        {name:"Mangalathattel Agro Centre",owner:"MP Babu",addr:"Ramamangalam",phone:"8848801517"}
+      ],
+      "Amballoor":[
+        {name:"Gokul Agro Service",owner:"P K Gopi",addr:"Arayankiavu, Kulayettikkara P O",phone:""},
+        {name:"K N Trading",owner:"Jisha Beevi K S",addr:"Kottayil, Kajiramattom, Amballoor",phone:"9744821066"}
+      ],
+      "Maneed":[
+        {name:"SCB Maneed",owner:"Secretary",addr:"Maneed P O, Piravom",phone:"9744157532"},
+        {name:"SCB Ezhakkaranadu Depot",owner:"Secretary",addr:"Ezhakkaranad P O",phone:"9744157532"},
+        {name:"Thadathil Traders Ezhakkaranadu",owner:"T U Vargheese",addr:"Ezhakkaranadu P O",phone:"9400673348"}
+      ],
+      "Edakkattuvayal":[
+        {name:"Thirumarayoor SCB Depot",owner:"Secretary",addr:"Thirumarayoor",phone:""},
+        {name:"Athanikkal Agro Agencies",owner:"Shiju George",addr:"Veliyanad, Edakkattuvayal",phone:"9745008488"}
+      ],
+      "Mulanthuruthy":[
+        {name:"SCB Mulanthuruthy Branch",owner:"Secretary",addr:"Mulanthuruthy P O",phone:"9947175390"},
+        {name:"SCB Mulanthuruthy Vettikkal Branch",owner:"Secretary",addr:"Vettikkal Branch, Mulanthuruthy",phone:"8590940659"},
+        {name:"ACRMS Ltd Arakkunnam",owner:"Secretary",addr:"Arakkunnam P O",phone:"8590514146"},
+        {name:"Niya Agro Agency",owner:"Chinnu V R",addr:"Karikode, Mulanthuruthy",phone:"9446144056"},
+        {name:"K N Trading Kanjiramattom",owner:"Jisha Beevi K S",addr:"Kottayil, Kanjiramattom, Mulanthuruthy",phone:"9446496854"}
+      ],
+      "Muvattupuzha":[
+        {name:"K J Joseph & Company",owner:"Shaji J",addr:"Kannikkatt Bldg, Kavumkara, Muvattupuzha",phone:"9495093510"},
+        {name:"Oriental Manure Mills",owner:"B Mohan Das",addr:"Market Road, Muvattupuzha-686673",phone:"9446569035"},
+        {name:"T M Aliyar and Company",owner:"Anwar T A",addr:"Thottathikkudy, Randar P O, Muvattupuzha",phone:"9387038679"},
+        {name:"Muvattupuzha Agricultural Co-op Bank",owner:"Secretary",addr:"Door No IX/1304, Muvattupuzha",phone:"9947155956"}
+      ],
+      "Manjalloor":[
+        {name:"Rubber Point Vazhakulam",owner:"Shaji Joseph",addr:"Hospital Junction, Vazhakulam P O",phone:"9495994231"},
+        {name:"Vazhakulam Pineapple Growers & Processors",owner:"Joy Mathew",addr:"Vazhakulam",phone:"9447302735"},
+        {name:"Pallath Traders Vazhakulam",owner:"Ramanan",addr:"Vazhakulam P O, Muvattupuzha",phone:"9447287560"},
+        {name:"V L Varghese & Brothers",owner:"Mathew Varghese",addr:"Vazhakulam P O",phone:"9447024994"}
+      ],
+      "Valakom":[
+        {name:"Valakom Service Co-operative Bank",owner:"E V George",addr:"Kunnackal S O",phone:"9400948788"}
+      ],
+      "Marady":[
+        {name:"Marady SCB Ltd E-57 Head Office",owner:"Secretary",addr:"South Marady",phone:"9495093510"},
+        {name:"Bharath Agencies",owner:"Vijayan T A",addr:"V/140-142 Manjerippady",phone:"9745778330"}
+      ],
+      "Kalloorkad":[
+        {name:"Kalloorkkad FSCB Depot",owner:"Secretary",addr:"Kalloorkkad Depot",phone:"7558810060"},
+        {name:"Fortune Agro Bio Chemical Technologies",owner:"Jinse Rajan",addr:"Jesus Tower, Nagapuzha P O, Kalloorkad",phone:"9562182009"},
+        {name:"Chakkalakudiyil Agencies",owner:"Shaji Kuriakose",addr:"Kalloorkkad",phone:"9446141289"}
+      ],
+      "Ayavana":[
+        {name:"Agappe Tradelinks Enanallur",owner:"Divya Paul",addr:"Opp St Mary's Church, Enanallur P O, Kalampoor, Muvattupuzha",phone:"9495221037"}
+      ],
+      "Mazhuvannur":[
+        {name:"B S Traders Nellad",owner:"Soumya P Areekkal",addr:"Udaya Building, Nellad P O 686669",phone:"9961637624"},
+        {name:"MNC Fertilizers",owner:"Narayanan Nair P",addr:"Moosappilli, Valayanchirangara",phone:"9656704862"},
+        {name:"SCB Airapuram Branch 1",owner:"Secretary",addr:"Airapuram",phone:"9526530534"},
+        {name:"SCB Nellad Veettoor",owner:"Secretary",addr:"Nellad P O",phone:""},
+        {name:"Chackos Agrimart and Fertilizers",owner:"Chackochan V K",addr:"V/409B, Veettoor, Mazhuvannur GP",phone:"8592864116"}
+      ],
+      "Thiruvaniyoor":[
+        {name:"Swasraya Karshaka Samithy Thiruvaniyoor",owner:"President",addr:"B K Pura P O, Chemmanad 682308",phone:""},
+        {name:"SCB Mamala Thiruvaniyoor Branch",owner:"Secretary",addr:"11/559 Thiruvaniyoor GP",phone:"9495211174"}
+      ]
+    }
+  },
+  ktm: {
+    kbs: [
+      {kb:"Kottayam Municipality",block:"Kottayam/Pallom",dist:27},
+      {kb:"Kumaranalloor",block:"Kottayam/Pallom",dist:30},
+      {kb:"Nattakom",block:"Kottayam/Pallom",dist:32},
+      {kb:"Panachikkad",block:"Kottayam/Pallom",dist:32},
+      {kb:"Arpookkara",block:"Ettumanoor",dist:33},
+      {kb:"Ettumanoor",block:"Ettumanoor",dist:34},
+      {kb:"Kurichy",block:"Kottayam/Pallom",dist:34},
+      {kb:"Aymanam",block:"Ettumanoor",dist:36},
+      {kb:"Vijayapuram",block:"Kottayam/Pallom",dist:37},
+      {kb:"Ayarkunnam",block:"Kottayam/Pallom",dist:38},
+      {kb:"Thiruvarpu",block:"Ettumanoor",dist:40},
+      {kb:"Athirampuzha",block:"Ettumanoor",dist:40},
+      {kb:"Neendoor",block:"Ettumanoor",dist:40},
+      {kb:"TV Puram",block:"Vaikom",dist:47},
+      {kb:"Thalayazham",block:"Vaikom",dist:49},
+      {kb:"Nedumkunnam",block:"Vazhoor",dist:50},
+      {kb:"Paippadu",block:"Madappally",dist:51},
+      {kb:"Vaikom Municipality",block:"Vaikom",dist:51},
+      {kb:"Kangazha",block:"Vazhoor",dist:52},
+      {kb:"Udayanapuram",block:"Vaikom",dist:53},
+      {kb:"Kuravilangad",block:"Uzhavoor",dist:54},
+      {kb:"Vellavoor",block:"Vazhoor",dist:54},
+      {kb:"Veliyannor",block:"Uzhavoor",dist:54},
+      {kb:"Madappally",block:"Madappally",dist:55},
+      {kb:"Maravanthuruth",block:"Vaikom",dist:55},
+      {kb:"Vazhoor",block:"Vazhoor",dist:56},
+      {kb:"Vazhappally",block:"Madappally",dist:56},
+      {kb:"Thrikkodithanam",block:"Madappally",dist:57},
+      {kb:"Vechoor",block:"Vaikom",dist:57},
+      {kb:"Uzhavoor",block:"Uzhavoor",dist:58},
+      {kb:"Chempu",block:"Vaikom",dist:58},
+      {kb:"Chirakkadavu",block:"Vazhoor",dist:58},
+      {kb:"Manjoor",block:"Uzhavoor",dist:58},
+      {kb:"Kanakkary",block:"Uzhavoor",dist:62},
+      {kb:"Vakathanam",block:"Madappally",dist:63},
+      {kb:"Kadaplamatom",block:"Uzhavoor",dist:66},
+      {kb:"Thalanad",block:"Erattupetta",dist:66},
+      {kb:"Thalappalam",block:"Erattupetta",dist:67},
+      {kb:"Moonnilavu",block:"Erattupetta",dist:67},
+      {kb:"Erattupetta",block:"Erattupetta",dist:67},
+      {kb:"Velloor",block:"Kaduthuruthy",dist:67},
+      {kb:"Thalayolaparambu",block:"Kaduthuruthy",dist:68},
+      {kb:"Teekoy",block:"Erattupetta",dist:69},
+      {kb:"Kadanad",block:"Pala",dist:69},
+      {kb:"Bharananganam",block:"Pala",dist:70},
+      {kb:"Manarcad",block:"Pampady",dist:70},
+      {kb:"Melukavu",block:"Erattupetta",dist:70},
+      {kb:"Thidanad",block:"Erattupetta",dist:70},
+      {kb:"Kumarakom",block:"Ettumanoor",dist:70},
+      {kb:"Mulakkulam",block:"Kaduthuruthy",dist:72},
+      {kb:"Kidangoor",block:"Pampady",dist:72},
+      {kb:"Mutholy",block:"Pala",dist:74},
+      {kb:"Puthuppally",block:"Kottayam/Pallom",dist:73},
+      {kb:"Pala Municipality",block:"Pala",dist:73},
+      {kb:"Akalakunnam",block:"Pampady",dist:73},
+      {kb:"Karoor",block:"Pala",dist:73},
+      {kb:"Kallara",block:"Kaduthuruthy",dist:74},
+      {kb:"Ramapuram",block:"Uzhavoor",dist:74},
+      {kb:"Pampady",block:"Pampady",dist:74},
+      {kb:"Kaduthuruthy",block:"Kaduthuruthy",dist:74},
+      {kb:"Njeezhoor",block:"Kaduthuruthy",dist:76},
+      {kb:"Kozhuvanal",block:"Pala",dist:76},
+      {kb:"Kooroppada",block:"Pampady",dist:76},
+      {kb:"Marangattupilly",block:"Uzhavoor",dist:76},
+      {kb:"Poonjar",block:"Erattupetta",dist:76},
+      {kb:"Karukachal",block:"Vazhoor",dist:76},
+      {kb:"Meenachil",block:"Pala",dist:77},
+      {kb:"Pallickathodu",block:"Pampady",dist:79},
+      {kb:"Poonjar South",block:"Erattupetta",dist:79},
+      {kb:"Elikkulam",block:"Pampady",dist:81},
+      {kb:"Meenadam",block:"Pampady",dist:82},
+      {kb:"Manimala",block:"Kanjirappally",dist:91},
+      {kb:"Kanjirappally",block:"Kanjirappally",dist:99},
+      {kb:"Changanassery Municipality",block:"Madappally",dist:99},
+      {kb:"Parathode",block:"Kanjirappally",dist:105},
+      {kb:"Koruthodu",block:"Kanjirappally",dist:106},
+      {kb:"Mundakayam",block:"Kanjirappally",dist:109},
+      {kb:"Erumely",block:"Kanjirappally",dist:109},
+      {kb:"Koottickal",block:"Kanjirappally",dist:110}
+    ],
+    dealers: {
+      "Kottayam Municipality":[
+        {name:"Oppoottil Agricultural Services",owner:"Reji Kurian",addr:"T.B. Road, Kottayam",phone:"9495287582"},
+        {name:"Oppoottil Agencies",owner:"Kurian Issac",addr:"Kalarickal Bazar, Bldg No.12/30, Kottayam",phone:"9847056647"},
+        {name:"P C Jose - Jabees Agro Trade Links",owner:"P C Jose",addr:"Bldg No.12/85, Thirunakkara, Kottayam",phone:"9447868727"},
+        {name:"Kalarickal Agencies",owner:"Sajan Kurian",addr:"Kalarickal Bazar, Kottayam",phone:"9947446434"},
+        {name:"Oriental Manure Mills",owner:"B Mohandas",addr:"Kalarickal Bazar, Bldg No.12/36, Kottayam",phone:"994661947"}
+      ],
+      "Ayarkunnam":[
+        {name:"Pandarakunnel Agencies",owner:"Asha Sabu",addr:"Ayarkunnam",phone:"9846392239"}
+      ],
+      "Kurichy":[
+        {name:"Ithithanam Janatha SCB Kellankavalla Depot",owner:"Secretary",addr:"Kellankavalla Depot",phone:"9947974244"}
+      ],
+      "Nattakom":[
+        {name:"Agroservice Centre Kallooparambil",owner:"Antony Varghese",addr:"Kallooparambil, Mariappally P O",phone:"9447039482"},
+        {name:"Puthenparambil Agencies Chingavanam",owner:"Tibu Abraham",addr:"Chingavanam",phone:"9744274905"},
+        {name:"Kozhuvathara Agencies Mariappally",owner:"Deepthy Rajendran",addr:"Mariappally P O, Kottayam",phone:"9446373101"}
+      ],
+      "Puthuppally":[
+        {name:"Vattamala",owner:"Kuriakose V P",addr:"Vattamala, Puthuppally P O, Kottayam",phone:"7994090690"},
+        {name:"Aerathu Agro Agencies",owner:"Anu V Dharan",addr:"Karottu, Aswathy, Manganam P O, Kottayam",phone:"984781283"},
+        {name:"PFC Agri Mart",owner:"Roy Joseph",addr:"Neruppakattu House, Kattampack, Kottayam",phone:"9847850850"}
+      ],
+      "Changanassery Municipality":[
+        {name:"Agrimate Agrisolutions",owner:"Toby Thomas",addr:"Market Road, Changanacherry",phone:""},
+        {name:"Peedikayil Agencies",owner:"",addr:"Market Road, Changanacherry",phone:""},
+        {name:"A and A Traders",owner:"Sandeep S Nair",addr:"Changanacherry",phone:""}
+      ],
+      "Vakathanam":[
+        {name:"C N Itty",owner:"C N Itty",addr:"Chirathilattu, Vakathanam P O",phone:""},
+        {name:"SCB Ltd No.296 Nalunnakal",owner:"Secretary",addr:"Nalunnakal P O",phone:"9495195358"}
+      ],
+      "Vazhappally":[
+        {name:"Kuruvila Thomas",owner:"Kuruvila Thomas",addr:"Vazhappally",phone:""},
+        {name:"Johnson Scaria",owner:"Johnson Scaria",addr:"Vazhappally",phone:"9847799567"},
+        {name:"J Mart",owner:"Johnson Job",addr:"Vazhappally",phone:"9447401170"}
+      ],
+      "Madappally":[
+        {name:"Sarah Trading Company",owner:"Antony P K",addr:"Madappally",phone:"9447037298"},
+        {name:"Western Agencies",owner:"A O Vargese",addr:"Madappally",phone:"9742836278"},
+        {name:"Greenex Agro Stores",owner:"Baby Thomas",addr:"ix/506, Kalappurakkal Building, Thengana",phone:"8139023026"}
+      ],
+      "Chirakkadavu":[
+        {name:"Marketing Co-operative Society Ponkunnam",owner:"Secretary",addr:"Ponkunnam",phone:"4828221233"},
+        {name:"Agro Agencies Ponkunnam",owner:"Thomas Mathew",addr:"Ponkunnam",phone:"9633624201"},
+        {name:"Malanadu Traders Ponkunnam",owner:"M U Joseph",addr:"Ponkunnam",phone:"9633624201"}
+      ],
+      "Karukachal":[
+        {name:"P S Agro Solutions",owner:"Sivasankar Saju",addr:"Sankaramangalam, Karukachal P O, Kottayam",phone:""},
+        {name:"Elcy Joseph Thypral Agency",owner:"Elcy Joseph",addr:"Karukachal",phone:""}
+      ],
+      "Vazhoor":[
+        {name:"Farm Agro Service Fertilizer Dealer",owner:"Jiji V Jacob",addr:"Pulikkalkavala P O",phone:"9447355756"}
+      ],
+      "Mundakayam":[
+        {name:"St Thomas Stores",owner:"K J Jose",addr:"Mundakayam",phone:"7356959571"},
+        {name:"Kanjirapally Rubbers",owner:"Managing Director",addr:"Mundakayam",phone:"9562229886"},
+        {name:"Planters Centre",owner:"P K Cheriyan",addr:"Mundakayam",phone:"9447409767"}
+      ],
+      "Koottickal":[
+        {name:"NRF Agencies",owner:"Liju Joseph",addr:"Naduvathaniyil, Yendayar P O",phone:"9446712395"}
+      ],
+      "Parathode":[
+        {name:"Rubber Point Agro Super Market",owner:"Shaji Joseph",addr:"26 Mile, Palapra, Kanjirappally",phone:""}
+      ],
+      "Erumely":[
+        {name:"Green Farmers Keerithodu",owner:"Tomy Jacob",addr:"Erumely",phone:"9207369720"},
+        {name:"Keerithodu Fertilizers",owner:"Reji Joseph",addr:"Mukkoottuthara",phone:"9447911716"}
+      ],
+      "Karoor":[
+        {name:"Farm Villa",owner:"Sanu Jose",addr:"Assariparampil, Vallichira P O, Pala, Kottayam 686592",phone:"9496322812"}
+      ],
+      "Pala Municipality":[
+        {name:"Kavanar Latex Ltd",owner:"Mathew Joseph C",addr:"Pala, Erattupetta Road, Pala",phone:"9447014799"},
+        {name:"IG Farm and Home",owner:"Joby Augustine",addr:"Bypass Road, Market Junction, Pala",phone:"9496918800"},
+        {name:"S&S Agrochemicals",owner:"Sabu Joseph",addr:"T B Road, Pala",phone:"9447511671"},
+        {name:"AICOS Agrishop",owner:"Mr Anand S",addr:"1st Floor, Mythri Mansion, Kattakkayam Road, Pala",phone:"9947477211"}
+      ],
+      "Kozhuvanal":[
+        {name:"AJ Agromart",owner:"Abraham George",addr:"Cherppunkal, Pala, Kezhuvamkulam P O, Kozhuvanal",phone:"9496540161"}
+      ],
+      "Bharananganam":[
+        {name:"Eastern Agromart",owner:"Rajendra Babu",addr:"Kozhimattathil, Bharananganam",phone:"9446862405"}
+      ],
+      "Kadanad":[
+        {name:"Damodaran Nair & Sons Depot Kollappally",owner:"D Narendran",addr:"Kollappally, Anthinad P O",phone:"9447910670"}
+      ],
+      "Meenachil":[
+        {name:"Agromate Trading Co.",owner:"Manoj",addr:"Naduthottiyil Building, Paika",phone:"9656990497"}
+      ],
+      "Poonjar South":[
+        {name:"Mandapathikunnel",owner:"Joy Joseph",addr:"Kunnonni P O",phone:"9495381093"}
+      ],
+      "Erattupetta":[
+        {name:"Naduthottiyil Agencies",owner:"Joby Joseph",addr:"P B Road, Erattupetta",phone:"9061195163"},
+        {name:"Thadickal Trading Company",owner:"Charles Jose",addr:"Erattupetta",phone:"9447045631"},
+        {name:"Thuruthiyil Agri Market",owner:"Boban Tom",addr:"Aruvithuira P O, Erattupetta",phone:"9544203030"},
+        {name:"Farmers Shop Aruvithura",owner:"Benny Mathew",addr:"Aruvithura P O, Poonjar Road, Erattupetta",phone:"9947804857"}
+      ],
+      "Kanakkary":[
+        {name:"SCB Kanakkary Vempally Depot",owner:"Secretary",addr:"Vempally Depot, Kanakkary",phone:""},
+        {name:"SCB Kanakkary Kadappor Depot",owner:"Secretary",addr:"Kadappor Depot, Kanakkary",phone:""},
+        {name:"SCB Kanakkary Kurumalloor Depot",owner:"Secretary",addr:"Kurumalloor Depot, Kanakkary",phone:""},
+        {name:"SCB Kanakkary Kanakkary Depot",owner:"Secretary",addr:"Kanakkary Depot, Kanakkary",phone:""},
+        {name:"C M Mathai Vadakkekalayil",owner:"C M Mathai",addr:"Vadakkekalayil, Kanakkary",phone:""},
+        {name:"Mani Thomas Edathumparambil",owner:"Mani Thomas",addr:"Edathumparambil, Vempally",phone:""}
+      ],
+      "Ramapuram":[
+        {name:"Karshaka Agencies Ramapuram Bazar",owner:"Jojo Abraham",addr:"Ramapuram Bazar P O, Bldg No V/809",phone:""},
+        {name:"Kavanar Latex Ltd Pala",owner:"Managing Director",addr:"Pala",phone:""},
+        {name:"SAK Agroinputs",owner:"Siby Augustine",addr:"Ramapuram",phone:""},
+        {name:"Amson Services",owner:"Sijimon Augustine",addr:"Ramapuram",phone:""}
+      ],
+      "Uzhavoor":[
+        {name:"SCB Uzhavoor Monippally",owner:"Secretary",addr:"Monippally, Uzhavoor",phone:""},
+        {name:"SCB Uzhavoor HO",owner:"Secretary",addr:"Uzhavoor",phone:""},
+        {name:"Karshaka Agency Uzhavoor",owner:"Jomon",addr:"Uzhavoor",phone:""}
+      ],
+      "Marangattupilly":[
+        {name:"Marangattupilly SCB Marangattupilly Depot",owner:"Secretary",addr:"Marangattupilly",phone:""},
+        {name:"Marangattupilly SCB Kurianad Depot",owner:"Secretary",addr:"Kurianad",phone:""},
+        {name:"Marangattupilly SCB Kurichithanam Depot",owner:"Secretary",addr:"Kurichithanam",phone:""},
+        {name:"Marangattupilly SCB Mannacckanad Depot",owner:"Secretary",addr:"Mannacckanad",phone:""}
+      ],
+      "Kuravilangad":[
+        {name:"Kavanar Latex Ltd Kuravilangad",owner:"Joby Thomas",addr:"Kuravilangad",phone:""},
+        {name:"Chempanayil Agencies",owner:"Jino Sebastian",addr:"Kuravilangad",phone:""},
+        {name:"Agrochemical Corporation",owner:"Laly Thomas",addr:"Kuravilangad",phone:""}
+      ],
+      "Manjoor":[
+        {name:"Thekkeveettil Memmury",owner:"Peter Joseph",addr:"Thekkeveettil, Memmury P O, Kottayam",phone:""},
+        {name:"Kottayam Jilla Karshikolpanna Kendram Sanghamythri",owner:"Chairman",addr:"Manjoor P O",phone:""},
+        {name:"Palakkuzhuppil Kuruppanthara",owner:"Johny Mathew",addr:"Palakkuzhuppil, Kuruppanthara",phone:""},
+        {name:"Madappallil Agencies Kuruppanthara",owner:"Joji Peter",addr:"Kuruppanthara",phone:""},
+        {name:"A K Mathew Arikumpuram",owner:"A K Mathew",addr:"Arikumpuram, Manjoor P O",phone:""}
+      ],
+      "Pallickathodu":[
+        {name:"Kavanattu Agencies",owner:"Vinod K T",addr:"Pallickathodu",phone:"9495797201"},
+        {name:"Anickad Regional Farmers Cooperative Bank",owner:"Secretary",addr:"Ancikadu P O",phone:"9447135564"}
+      ],
+      "Manarcad":[
+        {name:"Biopark Panchayat Building",owner:"Biju Kurian",addr:"Panchayat Building, Manarcad P O, Kottayam 686019",phone:"9745003928"}
+      ],
+      "Akalakunnam":[
+        {name:"Pollakkattu Stores Mattakkara",owner:"Joy T John",addr:"Pollakkattu Stores, Mattakkara P O",phone:"9446713033"}
+      ],
+      "Pampady":[
+        {name:"Green Tech Agencies South Pampady",owner:"Secretary",addr:"South Pampady, Kottayam",phone:"9447267868"}
+      ],
+      "Kooroppada":[
+        {name:"Farm Services and Agencies",owner:"Secretary",addr:"Kothala P O",phone:"9447153330"}
+      ],
+      "Mulakkulam":[
+        {name:"SCB Mulakulam Mulakulam Branch",owner:"Secretary",addr:"Mulakulam Branch",phone:"8129751004"},
+        {name:"SCB Mulakulam Peruva Branch",owner:"Secretary",addr:"Peruva Branch",phone:"8129751004"},
+        {name:"Chamackalayil Agencies",owner:"Jobins Joseph",addr:"Chamackalayil",phone:"8547375627"},
+        {name:"Puthukatil Agencies",owner:"Sabu Markose",addr:"Peruva P O",phone:"9447039196"}
+      ],
+      "Thalayazham":[
+        {name:"Chanthurithl Agencies",owner:"C R Rajappan",addr:"Thalayazham P O, Ullala",phone:"9605419859"}
+      ],
+      "Vechoor":[
+        {name:"Thekkeattayil Agencies",owner:"Jothy John",addr:"Edazhyam, Vechoor P O",phone:"9400875909"},
+        {name:"Valaparambil Agencies",owner:"P S Sreejith",addr:"Kudavechoor",phone:"9895036220"},
+        {name:"Karapallil Agencies",owner:"Sajumon K D",addr:"Karapallil, Kudavechoor P O",phone:"9400196223"}
+      ],
+      "Thalayolaparambu":[
+        {name:"Farmers Service Co-operative Bank",owner:"Managing Director",addr:"Thalayolaparambu",phone:"9947544639"},
+        {name:"Njaravelil Agencies",owner:"Jimmy Thomas",addr:"Thalayolaparambu",phone:"9947156169"}
+      ],
+      "Kallara":[
+        {name:"Kallara SCB Kallara Depot",owner:"Secretary",addr:"Kallara",phone:"9447362813"},
+        {name:"Kallara SCB Maniyanthuruthu Depot",owner:"Secretary",addr:"Maniyanthuruthu",phone:"9447362813"},
+        {name:"Kallara Village SCB Kalabukadu Depot",owner:"Secretary",addr:"Kalabukadu",phone:"8156965600"}
+      ],
+      "Neendoor":[
+        {name:"Neendoor Fertilizer",owner:"Udayan",addr:"Neendoor",phone:"9447753999"},
+        {name:"SCB Neendoor 2641",owner:"Kuriakose",addr:"Neendoor",phone:"9446201392"},
+        {name:"SCB Kaipuzha",owner:"Balakrishnan",addr:"Kaipuzha",phone:"9747123427"}
+      ],
+      "Aymanam":[
+        {name:"Mankeezhayil Agencies",owner:"Secretary",addr:"Building Number 111/146 B, Aymanam",phone:""},
+        {name:"M&J Chemicals",owner:"Mariyamma Joseph",addr:"Pulikuttisseri, Aymanam",phone:""},
+        {name:"Service Co-operative Bank Aymanam",owner:"Secretary",addr:"Aymanam",phone:""}
+      ],
+      "Arpookkara":[
+        {name:"SCB Arpookkara",owner:"Secretary",addr:"Arpookkara",phone:"9048558483"},
+        {name:"Murickal Agencies",owner:"Secretary",addr:"Arpookkara",phone:"9400597517"},
+        {name:"Arayil Agencies",owner:"Secretary",addr:"Arpookkara",phone:"9946037580"}
+      ],
+      "Kumarakom":[
+        {name:"Agrosale Agencies",owner:"Thomas Kanjukkad",addr:"Kumarakom",phone:"9446267121"}
+      ],
+      "Ettumanoor":[
+        {name:"SCB Ettumanoor 4069",owner:"Secretary",addr:"Ettumanoor",phone:"8547539781"},
+        {name:"SCB Peroor 76",owner:"Secretary",addr:"Peroor",phone:"8075311232"}
+      ],
+      "Vaikom Municipality":[
+        {name:"A 2 Z Thottakom",owner:"Padmanabhan Nair",addr:"Thottakom, Vaikom",phone:""},
+        {name:"IJ Stores Cherumchuvadu",owner:"Sani Abraham",addr:"Cherumchuvadu, Vaikom",phone:""}
+      ],
+      "Kaduthuruthy":[
+        {name:"SCB 4061 Kaduthuruthy Branch 1",owner:"Secretary",addr:"Kaduthuruthy",phone:"9947069613"},
+        {name:"SCB 4061 Kaduthuruthy Branch 2",owner:"Secretary",addr:"Kaduthuruthy",phone:"9446448033"},
+        {name:"Kathavalayil Agencies",owner:"Anilkumar K J",addr:"Kathathuvalayi, Kapickadu, Kallara",phone:"9447847811"}
+      ],
+      "Mutholy":[
+        {name:"Farm Villa Vallichira",owner:"Sanu Jose",addr:"Vallichira P O, Pala",phone:"9496322812"}
+      ],
+      "Manimala":[
+        {name:"Manimala Area Dealers",owner:"",addr:"Manimala",phone:""}
+      ],
+      "Kanjirappally":[
+        {name:"Dealers in Kanjirappally",owner:"",addr:"Kanjirappally",phone:""}
+      ]
+    }
+  },
+  tsr: {
+    kbs: [
+      {kb:"Koratty",block:"Chalakudy",dist:17},
+      {kb:"Poyya",block:"Mala",dist:19},
+      {kb:"Alagappanagar",block:"Kodakara",dist:20},
+      {kb:"Annamanada",block:"Mala",dist:21},
+      {kb:"Kodakara",block:"Kodakara",dist:22},
+      {kb:"Kodassery",block:"Chalakudy",dist:22},
+      {kb:"Thrikkur",block:"Kodakara",dist:23},
+      {kb:"Aloor",block:"Mala",dist:23},
+      {kb:"Kadukutty",block:"Chalakudy",dist:25},
+      {kb:"Mattathur",block:"Kodakara",dist:25},
+      {kb:"Nenmanikkara",block:"Kodakara",dist:26},
+      {kb:"Meloor",block:"Chalakudy",dist:26},
+      {kb:"Kuzhur",block:"Mala",dist:27},
+      {kb:"Methala",block:"Mala",dist:28},
+      {kb:"Varandarappilly",block:"Kodakara",dist:28},
+      {kb:"Chalakudy Municipality",block:"Chalakudy",dist:29},
+      {kb:"Kodungallur Municipality",block:"Mala",dist:29},
+      {kb:"Mala",block:"Mala",dist:29},
+      {kb:"Pudukkad",block:"Kodakara",dist:31},
+      {kb:"Thanniyam",block:"Anthikkad",dist:32},
+      {kb:"Pariyaram",block:"Chalakudy",dist:33},
+      {kb:"Arimpur",block:"Anthikkad",dist:33},
+      {kb:"Anthikkad",block:"Anthikkad",dist:35},
+      {kb:"Kattur",block:"Irinjalakkuda",dist:35},
+      {kb:"Parappukkara",block:"Irinjalakkuda",dist:36},
+      {kb:"Manaloor",block:"Anthikkad",dist:37},
+      {kb:"Chazhur",block:"Anthikkad",dist:37},
+      {kb:"Vettilappara",block:"Chalakudy",dist:38},
+      {kb:"Muriyad",block:"Irinjalakkuda",dist:40},
+      {kb:"Vallachira",block:"Cherpu",dist:40},
+      {kb:"Irinjalakkuda Municipality",block:"Irinjalakkuda",dist:40},
+      {kb:"Karalam",block:"Irinjalakkuda",dist:42},
+      {kb:"Porathissery",block:"Irinjalakkuda",dist:44},
+      {kb:"Avinissery",block:"Cherpu",dist:44},
+      {kb:"Koorkanchery",block:"Cherpu",dist:46},
+      {kb:"Cherpu",block:"Cherpu",dist:47},
+      {kb:"Ollur",block:"Cherpu",dist:50},
+      {kb:"Paralam",block:"Cherpu",dist:50},
+      {kb:"Ealavally",block:"Mullassery",dist:53},
+      {kb:"Venkitangu",block:"Mullassery",dist:54},
+      {kb:"Vilvattom",block:"Ollukkara",dist:55},
+      {kb:"Mundathicode",block:"Wadakkanchery",dist:56},
+      {kb:"Puthur",block:"Ollukkara",dist:57},
+      {kb:"Pavaratty",block:"Mullassery",dist:57},
+      {kb:"Mullassery",block:"Mullassery",dist:58},
+      {kb:"Pananchery",block:"Ollukkara",dist:58},
+      {kb:"Erumapetty",block:"Wadakkanchery",dist:58},
+      {kb:"Wadakkanchery",block:"Wadakkanchery",dist:59},
+      {kb:"Madakkathara",block:"Ollukkara",dist:60},
+      {kb:"Kaiparambu",block:"Puzhakkal",dist:61},
+      {kb:"Mullokkara",block:"Wadakkanchery",dist:61},
+      {kb:"Ollukkara",block:"Ollukkara",dist:62},
+      {kb:"Mulankunnathkavu",block:"Puzhakkal",dist:62},
+      {kb:"Vellangallur",block:"Vellangallur",dist:62},
+      {kb:"Desamangalam",block:"Wadakkanchery",dist:62},
+      {kb:"Mathilakam",block:"Mathilakam",dist:62},
+      {kb:"Ayyanthole",block:"Puzhakkal",dist:63},
+      {kb:"SN Puram",block:"Mathilakam",dist:63},
+      {kb:"Nadathara",block:"Ollukkara",dist:63},
+      {kb:"Poomangalam",block:"Vellangallur",dist:64},
+      {kb:"Thekkumkara",block:"Wadakkanchery",dist:64},
+      {kb:"Perinjanam",block:"Mathilakam",dist:64},
+      {kb:"Nattika",block:"Thalikulam",dist:64},
+      {kb:"Edathiruthy",block:"Mathilakam",dist:65},
+      {kb:"Thrissur Municipality",block:"Ollukkara",dist:65},
+      {kb:"Avanur",block:"Puzhakkal",dist:65},
+      {kb:"Varavoor",block:"Wadakkanchery",dist:65},
+      {kb:"Adat",block:"Puzhakkal",dist:66},
+      {kb:"Padiyur",block:"Vellangallur",dist:66},
+      {kb:"Engandiyur",block:"Thalikulam",dist:66},
+      {kb:"Eriyad",block:"Mathilakam",dist:66},
+      {kb:"Kondazhy",block:"Pazhayannur",dist:66},
+      {kb:"Kaipamangalam",block:"Mathilakam",dist:67},
+      {kb:"Tholur",block:"Puzhakkal",dist:67},
+      {kb:"Velookkara",block:"Vellangallur",dist:67},
+      {kb:"Puzhakkal",block:"Puzhakkal",dist:68},
+      {kb:"Thalikulam",block:"Thalikulam",dist:68},
+      {kb:"Puthenchira",block:"Vellangallur",dist:68},
+      {kb:"Chelakkara",block:"Pazhayannur",dist:68},
+      {kb:"Vallathole Nagar",block:"Pazhayannur",dist:69},
+      {kb:"Pazhayannur",block:"Pazhayannur",dist:69},
+      {kb:"Kolazhi",block:"Puzhakkal",dist:69},
+      {kb:"Edavilangu",block:"Mathilakam",dist:69},
+      {kb:"Valapad",block:"Thalikulam",dist:71},
+      {kb:"Panjal",block:"Pazhayannur",dist:71},
+      {kb:"Vatanappilly",block:"Thalikulam",dist:71},
+      {kb:"Thiruvilwamala",block:"Pazhayannur",dist:73},
+      {kb:"Pookode",block:"Chavakkad",dist:80},
+      {kb:"Kattakampal",block:"Chowannur",dist:80},
+      {kb:"Kandanissery",block:"Chowannur",dist:82},
+      {kb:"Kadavallur",block:"Chowannur",dist:82},
+      {kb:"Thaikkad",block:"Chavakkad",dist:83},
+      {kb:"Kadangode",block:"Chowannur",dist:84},
+      {kb:"Guruvayoor",block:"Chavakkad",dist:84},
+      {kb:"Chavakkad",block:"Chavakkad",dist:85},
+      {kb:"Chowannur",block:"Chowannur",dist:86},
+      {kb:"Kadappuram",block:"Chavakkad",dist:86},
+      {kb:"Porkulam",block:"Chowannur",dist:86},
+      {kb:"Velur",block:"Chowannur",dist:86},
+      {kb:"Orumayur",block:"Chavakkad",dist:86},
+      {kb:"Punnayurkulam",block:"Chavakkad",dist:88},
+      {kb:"Vadakkekad",block:"Chavakkad",dist:88},
+      {kb:"Choondal",block:"Chowannur",dist:89},
+      {kb:"Kunnamkulam",block:"Chowannur",dist:89},
+      {kb:"Punnayur",block:"Chavakkad",dist:90},
+      {kb:"Arthat",block:"Chowannur",dist:90}
+    ],
+    dealers: {
+      "Manalur":[
+        {name:"BT Joseph Fertilizer Agency Kanjany",owner:"BT Joseph",addr:"Kanjany",phone:"9562296921"},
+        {name:"Wet Land Agency Manalur",owner:"Benny Antony",addr:"Chalissery H, Manalur",phone:"9895927330"},
+        {name:"BT Francis FACT Agent Manalur",owner:"BT Francis",addr:"Brahmamkulath Thekkath, Manalur",phone:"8138826088"}
+      ],
+      "Anthikkad":[
+        {name:"SCB Anthikkad",owner:"Secretary",addr:"Anthikkad",phone:"048722630235"},
+        {name:"Vavas Agro Services Veluthur",owner:"Sadhanandhan K R",addr:"P O Veluthur, Kunnathangadi",phone:"9400753933"}
+      ],
+      "Arimpur":[
+        {name:"Matha Enterprises Eravu",owner:"K L Davis",addr:"Matha Enterprises, Eravu",phone:"9388906452"}
+      ],
+      "Chazhur":[
+        {name:"SCB Chazhur",owner:"Secretary",addr:"Chazhur P O",phone:""}
+      ],
+      "Punnayurkulam":[
+        {name:"SCB Pazhuvil",owner:"Secretary",addr:"Pazhuvil",phone:"9495883049"},
+        {name:"SCB Alapad",owner:"Secretary",addr:"Alapad P O",phone:"9961140010"},
+        {name:"Alapad Fertilizers",owner:"K K Divakaran",addr:"Alapad Fertilizers & Cements, Alapad",phone:"9567754131"},
+        {name:"Saji Agro Stores Inchamudi",owner:"P C Raju",addr:"Saji Agro Stores, P O Inchamudi",phone:"9495852613"},
+        {name:"SCB Punnayurkulam Attupuram",owner:"Secretary",addr:"Attupuram, Punnayurkulam",phone:"9446041281"},
+        {name:"Punnayurkulam Panchayat Kole Krishi Co-op",owner:"Secretary",addr:"Punnayurkulam",phone:"9846909878"},
+        {name:"SCB Nedupuzha",owner:"Secretary",addr:"SCB Nedupuzha, P O Nedupuzha",phone:"9400647252"}
+      ],
+      "Koorkanchery":[
+        {name:"Karipot Agro Traders Kanimangalam",owner:"Babu Raj",addr:"M/S Karipot Agro Traders, Kanimangalam",phone:"9447028708"},
+        {name:"T Stanes & Company Ltd Nedupuzha",owner:"Julie Abraham",addr:"Mrs Julie Abraham, M/s T Stanes & Company Ltd, Nedupuzha",phone:"8524090023"},
+        {name:"Tharakan Agencies Koonamoochi",owner:"T F Jose",addr:"Tharakan Agencies, Koonamoochi",phone:""}
+      ],
+      "Cherpu":[
+        {name:"Cherpu SCB",owner:"Secretary",addr:"Cherpu Service Co-operative Bank Ltd No.3540",phone:"9495465522"}
+      ],
+      "Paralam":[
+        {name:"Panamkulam Ettumana SCB",owner:"Secretary",addr:"Panamkulam Ettumana Service Co-op Bank Ltd No.626",phone:"9746889908"},
+        {name:"Urakam SCB",owner:"Secretary",addr:"Urakam Service Co-op Bank Ltd No.526, Urakam P O 680562",phone:"9847034379"},
+        {name:"N P Sasidharan Nedumbilly Stores",owner:"N P Sasidharan",addr:"Nedumbilly Stores, Perumbillissery, Cherpu",phone:"944773696"},
+        {name:"Kodannur Kole Farming Society Ltd",owner:"Secretary",addr:"Kodannur Kole Farming Society Ltd No.163, Kodannur P O",phone:"9446622430"},
+        {name:"PI Paul FACT Dealer",owner:"P I Paul",addr:"Paralam",phone:"9446318132"}
+      ],
+      "Kunnamkulam":[
+        {name:"National Stores Kunnamkulam",owner:"Secretary",addr:"Kunnamkulam",phone:"9447122552"},
+        {name:"Agro Enterprises Kunnamkulam",owner:"Secretary",addr:"Kunnamkulam",phone:"9447868262"},
+        {name:"PP Unnimon Fertilizer Dealer",owner:"PP Unnimon",addr:"Kunnamkulam",phone:"9961539253"},
+        {name:"PP Skariachan PCP Hardwares",owner:"PP Skariachan",addr:"Kunnamkulam",phone:"4885222067"}
+      ],
+      "Choondal":[
+        {name:"Haritham Agro Care Palayoor",owner:"Abel Paul Zachariah",addr:"Murithottathil House, Palayoor, Chavakkad 680506",phone:"7593940478"}
+      ],
+      "Kadavallur":[
+        {name:"Dafny Joy Fertilizer Dealer Karikkad",owner:"Dafny Joy",addr:"Dafny Joy, Fertilizer Dealer, Karikkad P O, Perumbilavu 680519",phone:"9072042592"}
+      ],
+      "Kadangode":[
+        {name:"Vellarakkad SCB Ltd No.154",owner:"Secretary",addr:"Vellarakkad P O, Building No.X/446",phone:"9446724235"}
+      ],
+      "Kattakampal":[
+        {name:"Mandumpal Traders Pazhanji",owner:"Danish Davis Mandumpal",addr:"Mandumpal House, Eastern Bazar, Pazhanji P O, Thrissur 680542",phone:"9961453789"},
+        {name:"Pulikkottil Stores Pazhanji Bazar",owner:"P K Free",addr:"Pazhanji Bazar, Kattakampal",phone:"9447571371"},
+        {name:"Mandumpal Stores Pazhanji Bazar",owner:"M V Kochu",addr:"Pazhanji Bazar, Kattakampal",phone:"4885274272"},
+        {name:"JJ Farm Stores Chirakkal",owner:"Jaison K I",addr:"Chirakkal, Kattakampal",phone:"9446226647"},
+        {name:"SCB Kattakampal",owner:"Secretary",addr:"Chirakkal, Kattakampal",phone:"4885274369"}
+      ],
+      "Porkulam":[
+        {name:"Mirable Karumath Valappil",owner:"Suhara Abdul Kareem",addr:"Karumath Valappil, Porkulam 680542",phone:"9744165648"}
+      ],
+      "Irinjalakkuda Municipality":[
+        {name:"K L Francis and Sons",owner:"John Francis",addr:"Kandamkulathi House, Christ College Road, Irinjalakuda 680121",phone:"9447308097"},
+        {name:"M C Paul and Sons Market Road",owner:"M P Jackson",addr:"M C Paul and Sons, Market Road, Irinjalakuda 680121",phone:"9447020450"}
+      ],
+      "Karalam":[
+        {name:"National Fertiliser Parappukkara",owner:"Mukundan",addr:"National Fertiliser, Parappukkara P O 680310",phone:"8078719840"}
+      ],
+      "Parappukkara":[
+        {name:"P R Ramanathan Thottippal",owner:"P R Ramanathan",addr:"Thottippal, Pincode 680310",phone:"9947309162"},
+        {name:"Nellai Parappukkara SCB",owner:"Secretary",addr:"Nellai Parappukkara Service Cooperative Bank, Pincode-680305",phone:"7034727151"}
+      ],
+      "Porathissery":[
+        {name:"Kallaparambil Traders Holycross Junction",owner:"Sebi Paul",addr:"Kallaparambil Traders, Holycross Junction, Mapranam, Madayikonam 680712",phone:"9946105324"}
+      ],
+      "Kattur":[
+        {name:"Kattoor SCB",owner:"Secretary",addr:"Kattoor SCB, 680702",phone:""}
+      ],
+      "Alagappanagar":[
+        {name:"Nanma Organic Store Mannampetta",owner:"Ajith Vincent",addr:"Thayyil Complex, Mannampetta, Vydyasala",phone:"8330099100"}
+      ],
+      "Varandarappilly":[
+        {name:"SCB Varandarappilly",owner:"Secretary",addr:"Varandarappilly P O",phone:"9846614164"},
+        {name:"SCB Nandipulam",owner:"Secretary",addr:"Nandipulam P O",phone:"8943706361"},
+        {name:"Jovial Associates Veppur Road",owner:"Sijo John",addr:"Jovial Associates, Veppur Road, Varandarappilly P O",phone:"9447873900"}
+      ],
+      "Pudukkad":[
+        {name:"Matha Traders Chengaloor",owner:"Devasia Joseph",addr:"Matha Traders, Chengaloor, Pudukkad P O",phone:"9447352713"},
+        {name:"Pudukkad SCB",owner:"Secretary",addr:"Pudukkad SCB Ltd No.580, Pudukkad P O",phone:""}
+      ],
+      "Pookode":[
+        {name:"Govt Aided Rubber Planters SCB",owner:"Secretary",addr:"Govt Aided Rubber Planters SCB",phone:"9544345086"},
+        {name:"VFPCK Swasraya Karshaka Samithy",owner:"President",addr:"VFPCK, Swasraya Karshaka Samithy, Alengad",phone:"9744719486"},
+        {name:"Olive Agriculture Shop Vattanathra",owner:"Resmi Denny Thomas",addr:"Kadeparambil, P O Vattanathra, Pookode",phone:"7736450736"}
+      ],
+      "Mattathur":[
+        {name:"Vellikulangara SCB",owner:"Secretary",addr:"Vellikulangara SCB",phone:"7012914293"},
+        {name:"N N Sons Kodaly",owner:"N N Sons",addr:"N N Sons, Kodaly",phone:"9745822636"}
+      ],
+      "Kodakara":[
+        {name:"Karimparambil Agrotech Gandhi Nagar",owner:"Rakhila Mohan",addr:"Karimparambil Agrotech, Gandhi Nagar, Kodakara",phone:"9895018100"},
+        {name:"Agrotech Panthallookkaran Kodakara",owner:"Shaju P I",addr:"Agrotech Panthallookkaran, Vellikkulangara Rd, Kodakara",phone:"8594029292"},
+        {name:"Farmers Service Co-op Bank Kodakara",owner:"MD FSCB",addr:"FSCB Kodakara, Kodakara P O",phone:"9400621678"}
+      ],
+      "Aloor":[
+        {name:"S J Traders Kombidinjamakkal",owner:"Jinson Varghese",addr:"S J Traders, Kombidinjamakkal",phone:"8157088361"}
+      ],
+      "Mala":[
+        {name:"T I Francis Ittikkuru & Sons Agencies",owner:"T I Francis",addr:"Mala",phone:"9961814186"},
+        {name:"Rose Agencies",owner:"Sijo K P",addr:"Mala",phone:"9846198424"},
+        {name:"Chithra Gopi",owner:"Chithra Gopi",addr:"Mala",phone:""},
+        {name:"Greens Mala",owner:"",addr:"Mala",phone:""},
+        {name:"IG Traders",owner:"Rajeshkumar",addr:"Mala",phone:"9544955467"}
+      ],
+      "Kuzhur":[
+        {name:"M O Poly MO Traders",owner:"M O Poly",addr:"Kuzhur",phone:"8891045750"}
+      ],
+      "Kodungallur Municipality":[
+        {name:"Krishna Kumar Krishikendra",owner:"Krishna Kumar",addr:"Kodungallur",phone:"9744855553"},
+        {name:"Karshakamithra Kavilkadavu",owner:"Saju",addr:"Kavilkadavu, Kodungallur",phone:"9446625547"}
+      ],
+      "Edathiruthy":[
+        {name:"Thadikkaran Agencies",owner:"Martin Pappoo",addr:"Thadikkaran Agencies, Edathiruthy P O",phone:"9447008770"},
+        {name:"T J Mathews Fertilizer and Pesticide Agents",owner:"T J Mathews",addr:"T J Mathews, Edathiruthy P O",phone:"956291798"}
+      ],
+      "Mathilakam":[
+        {name:"Sayan Fertilizers Panangad",owner:"K V Yatheendran",addr:"Sayan Fertilizers, Panangad P O, Pin 680665",phone:"9846956413"}
+      ],
+      "Perinjanam":[
+        {name:"Garden Point Pallithara",owner:"Sudha Suresh Babu",addr:"Garden Point, Pallithara, Perinjanam",phone:"9745338326"}
+      ],
+      "Eriyad":[
+        {name:"Eriyad SCB Ltd-98",owner:"Secretary",addr:"Eriyad SCB Ltd-98, Eriyad, Thrissur",phone:"0480-2819793"},
+        {name:"Agro-Tech Industries Eriyad",owner:"Nissam Majeed",addr:"Agro-Tech Industries, Near KVHS School, Eriyad",phone:"799456882"}
+      ],
+      "Venkitangu":[
+        {name:"Kairali Investment Group",owner:"Ayoob V M",addr:"P O Venkitangu, Building No.12/184",phone:"8086888840"},
+        {name:"Krishimithra Fertilizers and Agro Chemicals",owner:"Smithesh T K",addr:"Enamakkal P O",phone:"9745306977"}
+      ],
+      "Pavaratty":[
+        {name:"Malabar Coconut and Plants Production Centre",owner:"Haritha Johns",addr:"5/85, Manapadi, Pavaratty",phone:"9544843794"}
+      ],
+      "Mullassery":[
+        {name:"Mathukkara Vadakku Kole Karshaka Samithi",owner:"Secretary",addr:"Pathiyarkulangara P O",phone:"8606349011"}
+      ],
+      "Ollukkara":[
+        {name:"SCB Ollukkara",owner:"Secretary",addr:"Ollukkara",phone:""},
+        {name:"Mekkattil Agrocare Pattikkad",owner:"George",addr:"Pattikkad",phone:"9447052585"},
+        {name:"Mekkattil Agencies Pattikkad",owner:"George",addr:"Pattikkad",phone:"9447052585"},
+        {name:"Peechi Agri Industrial Park Pattikkad Depot",owner:"Secretary",addr:"Pattikkad Depot",phone:""},
+        {name:"Peechi Agri Industrial Park Vilanganoor Depot",owner:"Secretary",addr:"Vilanganoor Depot",phone:""},
+        {name:"Sree Haaritham Enterprises",owner:"Balan PV",addr:"Ollukkara",phone:""}
+      ],
+      "Madakkathara":[
+        {name:"Mannuthy Agri Horti Super Market",owner:"MD",addr:"Mannuthy Agri Horti Super Market, Madakkathara P O",phone:"9496647605"}
+      ],
+      "Chelakkara":[
+        {name:"Pazhayanpallil Agencies",owner:"P K Bennichan",addr:"Pazhayanpallil Agencies, Chelakara",phone:"9447615804"},
+        {name:"N V Agencies",owner:"N V Behanan Kunjan",addr:"N V Agencies, Chelakara",phone:"9447425703"}
+      ],
+      "Pazhayannur":[
+        {name:"Sathya Traders Plazhi",owner:"V K Muralidharan",addr:"Sathya Traders, Plazhi, Pazhayannur, Thrissur",phone:"9495332097"}
+      ],
+      "Kondazhy":[
+        {name:"Sreerama Traders South Kondazhy",owner:"M S Venugopal",addr:"Sreeram Traders, South Kondazhy P O, Kondazhy",phone:"9446536509"}
+      ],
+      "Vallathole Nagar":[
+        {name:"Mazarine Agro Solutions Cheruthuruthy",owner:"Kareem P K",addr:"Mazarine Agro Solutions, Main Road, Puthussery, Cheruthuruthy",phone:"9847529211"}
+      ],
+      "Thiruvilwamala":[
+        {name:"Fact Fertilizer Dealer",owner:"K C Wilson",addr:"Fact Fertilizer Dealer, Thiruvilwamala",phone:"9895401088"},
+        {name:"Haritha Agro Care",owner:"Anoop",addr:"Haritha Agro Care, P R Arcade, Thiruvilwamala",phone:"9846814327"}
+      ],
+      "Avanur":[
+        {name:"Global Cements and Construction Tools Avanur",owner:"Saiju Francis",addr:"Kolambrath House, Varadiyam, Avanur P O, Thrissur",phone:"9446013187"}
+      ],
+      "Mulankunnathkavu":[
+        {name:"Kerala Karshakamithra Agro Bazar",owner:"Arun Raj",addr:"SK Complex, Konchery Road, Mulangunnathukavu, Thrissur",phone:"7902928882"}
+      ],
+      "Puzhakkal":[
+        {name:"Agrimithra Agencies Muthuvara",owner:"Aneesh Ananthakrishnan",addr:"Karumamparambil, Muthuvara, Puzhakkal",phone:"9947073382"},
+        {name:"SCB Parappur",owner:"Secretary",addr:"Parappur Service Co-operative Bank",phone:"9495552241"},
+        {name:"Kalki Agro Center Parappur",owner:"Sreejith V M",addr:"Kalki Agro Center, Parappur",phone:"9946657165"}
+      ],
+      "Kolazhi":[
+        {name:"MCT Stores Edakkalathur",owner:"Neethu M O",addr:"MCT Stores, Edakkalathur",phone:"9072582255"},
+        {name:"Kundukulam Agencies",owner:"K I Ouseph",addr:"Kundukulam Agencies",phone:"9895040840"}
+      ],
+      "Thalikulam":[
+        {name:"Unnathi Traders Edasserry",owner:"Suresh",addr:"Unnathi Traders, Karuvath House P O, Edasserry",phone:""}
+      ],
+      "Valapad":[
+        {name:"Greenland Agro Cares Valappad",owner:"P S Jayanandhan",addr:"Green Land Agro Care, Panchayath Shopping Complex, Valappad P O",phone:"7012323994"}
+      ],
+      "Vellangallur":[
+        {name:"Pee Cee Agencies Vellangallur",owner:"Gopi P C",addr:"Peedikavalappil, P O Vellangallur 680662",phone:"9446956416"},
+        {name:"S N Traders Konathukunnu",owner:"Ramesh M K",addr:"Konathukunnu P O",phone:"9495169902"}
+      ],
+      "Puthenchira":[
+        {name:"C P Vijayan Jeeva Traders Puthenchira",owner:"C P Vijayan",addr:"Puthenchira",phone:""},
+        {name:"SCB Puthenchira",owner:"Secretary",addr:"Puthenchira",phone:""}
+      ],
+      "Erumapetty":[
+        {name:"Erumapetty Service Cooperative Bank",owner:"Secretary",addr:"Erumapetty",phone:""},
+        {name:"Johnson Chungathu Fertilizers",owner:"Johnson",addr:"Erumapetty",phone:"9447443405"}
+      ],
+      "Wadakkanchery":[
+        {name:"NC Stores Ottupara",owner:"Vinayan PK",addr:"NC Stores, Ottupara, Wadakkanchery-680582",phone:"9845151617"},
+        {name:"Aiswarya Agencies Ottupara",owner:"T J George",addr:"Aiswarya Agencies, Village Road, Ottupara",phone:"8281540611"}
+      ],
+      "Varavoor":[
+        {name:"Babu Traders Malakka Manalithra",owner:"N O Ouseph",addr:"Babu Traders, Malakka, Manalithra P O, Thrissur",phone:"9446010509"}
+      ]
+    }
+  }
+};
+
+var currentTab = 'all';
+var openKBs = {};
+var hideZero = false;
+
+function toggleHideZero() {
+  hideZero = !hideZero;
+  var track = document.getElementById('toggle-track');
+  var thumb = document.getElementById('toggle-thumb');
+  if (track) track.style.background = hideZero ? '#1a5c35' : '#ccc';
+  if (thumb) thumb.style.transform = hideZero ? 'translateX(16px)' : 'translateX(0)';
+  applyFilters();
+}
+
+function getZone(d) {
+  if (d < 45) return ['Near','near'];
+  if (d < 80) return ['Mid','mid'];
+  return ['Far','far'];
+}
+
+function getAllKBs() {
+  var out = [];
+  ['ekm','ktm','tsr'].forEach(function(dist) {
+    var label = dist==='ekm'?'Ernakulam':dist==='ktm'?'Kottayam':'Thrissur';
+    RAW[dist].kbs.forEach(function(kb) {
+      out.push({dist:dist,distLabel:label,kb:kb.kb,block:kb.block,road:kb.dist});
+    });
+  });
+  return out;
+}
+
+function getDealers(dist, kb) {
+  var d = RAW[dist] && RAW[dist].dealers && RAW[dist].dealers[kb];
+  return d || [];
+}
+
+function getDealerCount(dist, kb) {
+  return getDealers(dist, kb).length;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  openKBs = {};
+  document.querySelectorAll('.tab-btn').forEach(function(b) {
+    b.classList.toggle('active', b.textContent.toLowerCase().indexOf(tab==='all'?'all':tab==='ekm'?'erna':tab==='ktm'?'kott':'thri') >= 0);
+  });
+  populateBlockFilter();
+  document.getElementById('search').value = '';
+  document.getElementById('zone-filter').value = '';
+  document.getElementById('dist-range').value = 120;
+  document.getElementById('dist-val').textContent = 'All';
+  applyFilters();
+}
+
+function populateBlockFilter() {
+  var source = currentTab === 'all' ? getAllKBs() : RAW[currentTab].kbs.map(function(k){ return {block:k.block}; });
+  var blocks = [];
+  source.forEach(function(r){ if(blocks.indexOf(r.block)===-1) blocks.push(r.block); });
+  blocks.sort();
+  var sel = document.getElementById('block-filter');
+  sel.innerHTML = '<option value="">All blocks</option>';
+  blocks.forEach(function(b){
+    var o = document.createElement('option');
+    o.value = b; o.textContent = b;
+    sel.appendChild(o);
+  });
+}
+
+function applyFilters() {
+  var maxD = parseInt(document.getElementById('dist-range').value);
+  document.getElementById('dist-val').textContent = maxD >= 120 ? 'All' : '≤ '+maxD+' km';
+  var search = document.getElementById('search').value.toLowerCase().trim();
+  var block = document.getElementById('block-filter').value;
+  var zone = document.getElementById('zone-filter').value;
+
+  var source;
+  if (currentTab === 'all') {
+    source = getAllKBs();
+  } else {
+    source = RAW[currentTab].kbs.map(function(k){ return {dist:currentTab,distLabel:currentTab==='ekm'?'Ernakulam':currentTab==='ktm'?'Kottayam':'Thrissur',kb:k.kb,block:k.block,road:k.dist}; });
+  }
+
+  var filtered = source.filter(function(r) {
+    if (r.road > maxD) return false;
+    if (block && r.block !== block) return false;
+    var z = getZone(r.road)[0];
+    if (zone && z !== zone) return false;
+    if (hideZero && getDealerCount(r.dist, r.kb) === 0) return false;
+    if (search) {
+      var dealers = getDealers(r.dist, r.kb);
+      var dealerMatch = dealers.some(function(d){
+        return d.name.toLowerCase().indexOf(search)>=0 || d.owner.toLowerCase().indexOf(search)>=0 || d.addr.toLowerCase().indexOf(search)>=0;
+      });
+      if (r.kb.toLowerCase().indexOf(search)<0 && r.block.toLowerCase().indexOf(search)<0 && !dealerMatch) return false;
+    }
+    return true;
+  });
+
+  var totalDealers = 0;
+  filtered.forEach(function(r){ totalDealers += getDealerCount(r.dist, r.kb); });
+  var near = filtered.filter(function(r){ return getZone(r.road)[0]==='Near'; }).length;
+  var mid = filtered.filter(function(r){ return getZone(r.road)[0]==='Mid'; }).length;
+  var far = filtered.filter(function(r){ return getZone(r.road)[0]==='Far'; }).length;
+
+  document.getElementById('summary-strip').innerHTML =
+    '<div class="stat-box"><div class="stat-num">'+filtered.length+'</div><div class="stat-lbl">KBs</div></div>'+
+    '<div class="stat-box"><div class="stat-num">'+totalDealers+'</div><div class="stat-lbl">Dealers</div></div>'+
+    '<div class="stat-box green"><div class="stat-num">'+near+'</div><div class="stat-lbl">Near &lt;45km</div></div>'+
+    '<div class="stat-box amber"><div class="stat-num">'+mid+'</div><div class="stat-lbl">Mid 45–80km</div></div>'+
+    (far > 0 ? '<div class="stat-box red"><div class="stat-num">'+far+'</div><div class="stat-lbl">Far &gt;80km</div></div>' : '');
+
+  var list = document.getElementById('kb-list');
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-results">No Krishibhavans match your filters.</div>';
+    return;
+  }
+
+  var html = '';
+  filtered.forEach(function(r) {
+    var z = getZone(r.road);
+    var dealers = getDealers(r.dist, r.kb);
+    var cnt = dealers.length;
+    var key = r.dist+'__'+r.kb;
+    var isOpen = !!openKBs[key];
+    var distBadge = currentTab==='all' ? '<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;background:'+(r.dist==='ekm'?'#e8f0fa':r.dist==='ktm'?'#fdf0e3':'#e8f5ee')+';color:'+(r.dist==='ekm'?'#1a4a7a':r.dist==='ktm'?'#92460a':'#1a5c35')+'">'+r.distLabel+'</span> ' : '';
+
+    html += '<div class="kb-card" id="card-'+key+'">';
+    html += '<div class="kb-header" onclick="toggleKB(\''+key+'\',\''+r.dist+'\',\''+r.kb.replace(/'/g,"\\'")+'\')">';
+    html += '<div class="kb-info">';
+    html += '<div class="kb-name">'+distBadge+r.kb+'</div>';
+    html += '<div class="kb-meta">'+r.block+' block</div>';
+    html += '</div>';
+    html += '<div class="kb-right">';
+    html += '<span class="badge badge-'+z[1]+'">~'+r.road+' km</span>';
+    html += '<span class="dealer-count">'+cnt+' dealer'+(cnt!==1?'s':'')+'</span>';
+    html += '</div>';
+    html += '<span class="chevron'+(isOpen?' open':'')+'" id="chev-'+key+'">&#9658;</span>';
+    html += '</div>';
+
+    html += '<div class="dealer-list'+(isOpen?' open':'')+'" id="dealers-'+key+'">';
+    if (dealers.length === 0) {
+      html += '<div style="padding:12px 14px;font-size:12px;color:#aaa;">No dealer data available for this KB.</div>';
+    } else {
+      dealers.forEach(function(d) {
+        html += '<div class="dealer-item">';
+        html += '<div class="dealer-name">'+d.name+'</div>';
+        if (d.owner && d.owner !== 'Secretary' && d.owner !== 'President' && d.owner !== 'MD' && d.owner !== 'Facilitator' && d.owner !== '') {
+          html += '<div class="dealer-owner">'+d.owner+'</div>';
+        }
+        if (d.addr) html += '<div class="dealer-address">'+d.addr+'</div>';
+        if (d.phone) {
+          html += '<div class="dealer-phone"><a href="tel:'+d.phone+'">&#128222; '+d.phone+'</a></div>';
+        } else {
+          html += '<div class="dealer-phone"><span class="no-phone">No phone listed</span></div>';
+        }
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+    html += '</div>';
+  });
+
+  list.innerHTML = html;
+}
+
+function toggleKB(key, dist, kb) {
+  openKBs[key] = !openKBs[key];
+  var dealerDiv = document.getElementById('dealers-'+key);
+  var chevron = document.getElementById('chev-'+key);
+  if (dealerDiv) dealerDiv.classList.toggle('open', !!openKBs[key]);
+  if (chevron) chevron.classList.toggle('open', !!openKBs[key]);
+}
+
+populateBlockFilter();
+applyFilters();
+</script>
+</body>
+</html>
